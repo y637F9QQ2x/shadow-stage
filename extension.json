@@ -1,0 +1,40 @@
+{
+  "name": "shadow-stage",
+  "version": "1.0.0",
+  "command_name": "shadow-stage",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/shadow-stage",
+  "help": "Cross-session shadow directory section-based data staging without filesystem I/O",
+  "long_help": "Cross-session data staging via NT object namespace shadow directory creation and pagefile-backed section objects.\n\nUsage: shadow-stage <target_session_id> <staging_name> <data_payload>\n\nArguments:\n  target_session_id - target Windows session ID (e.g. 2)\n  staging_name      - section name placed in target BNO namespace\n  data_payload      - raw data to stage (up to 64 MB)\n\nThe staged data is accessible from the target session by opening a section named staging_name from that session BaseNamedObjects namespace. No file is written to disk. Section persists as long as the process holds the handle.\n\nRequires Windows 10 1803+ or Windows 11. x64 only.",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "shadow_stage.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "target_session_id",
+      "desc": "Target Windows session ID",
+      "type": "int",
+      "optional": false
+    },
+    {
+      "name": "staging_name",
+      "desc": "Section name placed in target BNO namespace",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "data_payload",
+      "desc": "Raw data to stage (up to 64 MB)",
+      "type": "file",
+      "optional": false
+    }
+  ]
+}
