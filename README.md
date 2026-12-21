@@ -121,3 +121,12 @@ No known Sigma rules or public detection logic specifically targets NT object na
 - All cleanup paths (including errors) close handles and unmap views
 - Object file size: 4730 bytes (stripped)
 - cli4bofs EAX zeroing via volatile g_init pattern on all exit paths
+
+
+## Disclaimer
+
+This tool is provided for authorized red-team engagements and security research only. Unauthorized use against systems you do not own or have explicit written permission to test is prohibited. The author assumes no responsibility for misuse or damage caused by this software.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
