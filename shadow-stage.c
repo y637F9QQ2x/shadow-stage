@@ -612,7 +612,7 @@ cleanup:
 
 void go(char *args, int len)
 {
-    /* Null-args guard (CLAUDE.md mandate).
+    /* Null-args guard.
      * COFFLoader passes go(NULL, 0) with no arguments. */
     if (!args || len < 12) {
         BeaconPrintf(CALLBACK_ERROR, "no args");
