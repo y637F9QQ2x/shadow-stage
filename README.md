@@ -6,13 +6,13 @@ Cross-session data staging via NT object namespace shadow directory creation and
 
 A four-step primitive chain built on undocumented and under-documented NT kernel behaviors:
 
-1. **NtCreateDirectoryObjectEx with ShadowDirectoryHandle** -- the fourth parameter accepts a handle to an existing directory object. The created directory becomes a "shadow" overlay: name lookups that miss in the shadow fall through to the shadowed directory, and objects created in the shadow become visible from either handle. This API is undocumented in MSDN and used internally only by CSRSS during session initialization.
+1. **NtCreateDirectoryObjectEx with ShadowDirectoryHandle.** The fourth parameter accepts a handle to an existing directory object. The created directory becomes a "shadow" overlay: name lookups that miss in the shadow fall through to the shadowed directory, and objects created in the shadow become visible from either handle. This API is undocumented in MSDN and used internally only by CSRSS during session initialization.
 
-2. **NtCreateSectionEx (pagefile-backed)** -- creates a section object with SEC_COMMIT and no file handle, producing a memory-only section backed by the page file. No filesystem artifact is created. Data persists in the section's committed pages as long as a handle to the section remains open.
+2. **NtCreateSectionEx (pagefile-backed).** Creates a section object with SEC_COMMIT and no file handle, producing a memory-only section backed by the page file. No filesystem artifact is created. Data persists in the section's committed pages as long as a handle to the section remains open.
 
-3. **Named section under shadow directory** -- by setting the shadow directory handle as `RootDirectory` in `OBJECT_ATTRIBUTES`, the section's name resolves through the target session's BaseNamedObjects (BNO) path. Any process in the target session can open the section by name through its BNO view, enabling cross-session data transfer without filesystem writes, named pipes, RPC, or sockets.
+3. **Named section under shadow directory.** By setting the shadow directory handle as `RootDirectory` in `OBJECT_ATTRIBUTES`, the section's name resolves through the target session's BaseNamedObjects (BNO) path. Any process in the target session can open the section by name through its BNO view. No filesystem writes, named pipes, RPC, or sockets are involved.
 
-4. **NtSetInformationObject with ObjectSessionInformation (class 5)** -- this undocumented information class modifies the session association of a kernel object. Applied to the shadow directory, it tags the object with the target session's ownership for proper namespace lifetime management.
+4. **NtSetInformationObject with ObjectSessionInformation (class 5).** This undocumented information class modifies the session association of a kernel object. Applied to the shadow directory, it tags the object with the target session's ownership for proper namespace lifetime management.
 
 ## Usage
 
@@ -115,9 +115,9 @@ No known Sigma rules or public detection logic specifically targets NT object na
 
 ## OPSEC Notes
 
-- Zero filesystem I/O of any kind -- all data transfer is through pagefile-backed section objects
-- Section persists only while the process holds the handle -- no persistent artifacts survive process termination
-- Shadow directory is unnamed/private -- not enumerable by name from outside the process
+- Zero filesystem I/O of any kind: all data transfer is through pagefile-backed section objects
+- Section persists only while the process holds the handle. No persistent artifacts survive process termination
+- Shadow directory is unnamed/private: not enumerable by name from outside the process
 - All cleanup paths (including errors) close handles and unmap views
 - Object file size: 4730 bytes (stripped)
 - cli4bofs EAX zeroing via volatile g_init pattern on all exit paths
